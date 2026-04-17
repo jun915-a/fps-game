@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON STRIKE – Tactical FPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ================================================
+       THREE.JS CANVAS (injected by main.js)
+       ================================================ -->
+
+  <!-- ================================================
+       ATMOSPHERIC OVERLAYS
+       ================================================ -->
+  <div id="scanlines"></div>
+  <div id="vignette"></div>
+
+  <!-- Corner decorations -->
+  <div class="corner-decor tl"></div>
+  <div class="corner-decor tr"></div>
+  <div class="corner-decor bl"></div>
+  <div class="corner-decor br"></div>
+
+  <!-- ================================================
+       HUD
+       ================================================ -->
+  <div id="hud">
+
+    <!-- Crosshair -->
+    <div id="crosshair">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+    </div>
+
+    <!-- Damage flash -->
+    <div id="damage-overlay"></div>
+
+    <!-- Hit marker -->
+    <div id="hit-marker">
+      <div class="hm-line"></div>
+      <div class="hm-line"></div>
+      <div class="hm-line"></div>
+      <div class="hm-line"></div>
+    </div>
+
+    <!-- Top HUD row -->
+    <div id="hud-top">
+
+      <!-- Left: status badges -->
+      <div id="hud-top-left">
+        <span class="status-badge sprint-badge" id="badge-sprint">▶ SPRINT</span>
+        <span class="status-badge reload-badge" id="badge-reload">⟳ RELOADING</span>
+        <span class="status-badge low-hp-badge" id="badge-lowhp">⚠ CRITICAL</span>
+      </div>
+
+      <!-- Center: timer -->
+      <div class="hud-panel" id="timer-panel">
+        <div class="panel-label">MISSION TIME</div>
+        <div id="timer-value">03:00</div>
+      </div>
+
+      <!-- Right: score -->
+      <div class="hud-panel" id="score-panel">
+        <div class="panel-label">SCORE</div>
+        <div id="score-value">0</div>
+        <div id="kill-count">0 KILLS</div>
+      </div>
+
+    </div><!-- /hud-top -->
+
+    <!-- Kill Feed -->
+    <div id="killfeed"></div>
+
+    <!-- Bottom HUD row -->
+    <div id="hud-bottom">
+
+      <!-- HP -->
+      <div class="hud-panel" id="hp-panel">
+        <div class="panel-label">SHIELD</div>
+        <div id="hp-bar-wrap"><div id="hp-bar"></div></div>
+        <div id="hp-value">100</div>
+      </div>
+
+      <!-- Center info -->
+      <div id="hud-center-bottom">
+        <!-- Weapon name / misc -->
+        <div style="font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:rgba(0,212,255,0.35);text-transform:uppercase;">
+          LASER RIFLE MK-IV
+        </div>
+      </div>
+
+      <!-- Ammo -->
+      <div id="ammo-panel">
+        <div class="hud-panel secondary">
+          <div class="panel-label sec">ENERGY CELL</div>
+          <div id="ammo-display">
+            <span id="ammo-current">30</span>
+            <span id="ammo-sep">/</span>
+            <span id="ammo-res">120</span>
+          </div>
+          <div id="reload-label"></div>
+          <div id="reload-bar-wrap"><div id="reload-bar"></div></div>
+          <div id="ammo-pips"></div>
+        </div>
+      </div>
+
+    </div><!-- /hud-bottom -->
+
+    <!-- ADS indicator -->
+    <div id="ads-indicator">ADS</div>
+
+    <!-- Minimap -->
+    <div id="minimap-panel" class="hud-panel">
+      <div class="panel-label">TACTICAL RADAR</div>
+      <canvas id="minimap-canvas" width="150" height="150"></canvas>
+    </div>
+
+    <!-- Damage direction indicator -->
+    <div id="damage-dir"></div>
+
+    <!-- Off-screen enemy chevrons -->
+    <div id="offscreen-markers"></div>
+
+    <!-- Kill streak banner -->
+    <div id="kill-streak"></div>
+
+    <!-- Pointer lock hint -->
+    <div id="lock-hint">CLICK TO ENGAGE</div>
+
+  </div><!-- /hud -->
+
+  <!-- ================================================
+       LOADING SCREEN
+       ================================================ -->
+  <div id="loading-screen">
+    <div class="loading-logo">NEON STRIKE</div>
+    <div class="loading-sub">TACTICAL ELIMINATION SYSTEM</div>
+    <div class="loading-bar-wrap">
+      <div class="loading-bar-fill" id="loading-bar"></div>
+    </div>
+    <div class="loading-status" id="loading-status">INITIALIZING…</div>
+  </div>
+
+  <!-- ================================================
+       START SCREEN
+       ================================================ -->
+  <div id="start-screen">
+    <div class="title-block">
+      <div class="game-title">NEON STRIKE</div>
+      <div class="game-sub">TACTICAL ELIMINATION SYSTEM · 2087</div>
+    </div>
+    <div class="start-card">
+      <button class="btn-primary" id="btn-start">DEPLOY</button>
+      <button class="btn-secondary" id="btn-settings-start">SETTINGS</button>
+    </div>
+    <div class="start-hint">
+      W A S D &nbsp;—&nbsp; MOVE &nbsp;|&nbsp; MOUSE &nbsp;—&nbsp; AIM<br>
+      CLICK / LMB &nbsp;—&nbsp; FIRE &nbsp;|&nbsp; R &nbsp;—&nbsp; RELOAD &nbsp;|&nbsp; SPACE &nbsp;—&nbsp; JUMP<br>
+      SHIFT &nbsp;—&nbsp; SPRINT &nbsp;|&nbsp; ESC &nbsp;—&nbsp; PAUSE
+    </div>
+  </div>
+
+  <!-- ================================================
+       PAUSE SCREEN
+       ================================================ -->
+  <div id="pause-screen">
+    <div class="pause-title">— PAUSED —</div>
+    <div class="start-card">
+      <button class="btn-primary"    id="btn-resume">RESUME</button>
+      <button class="btn-secondary"  id="btn-settings-pause">SETTINGS</button>
+      <button class="btn-danger"     id="btn-quit">ABORT MISSION</button>
+    </div>
+  </div>
+
+  <!-- ================================================
+       GAME OVER SCREEN
+       ================================================ -->
+  <div id="gameover-screen">
+    <div class="result-title" id="result-title">MISSION COMPLETE</div>
+    <div class="result-card">
+      <div class="stat-row">
+        <span class="stat-lbl">FINAL SCORE</span>
+        <span class="stat-val" id="res-score">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-lbl">ELIMINATIONS</span>
+        <span class="stat-val" id="res-kills">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-lbl">ACCURACY</span>
+        <span class="stat-val" id="res-accuracy">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-lbl">TIME</span>
+        <span class="stat-val" id="res-time">—</span>
+      </div>
+    </div>
+    <div class="start-card">
+      <button class="btn-primary"   id="btn-restart">REDEPLOY</button>
+      <button class="btn-secondary" id="btn-main-menu">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- ================================================
+       SETTINGS MODAL
+       ================================================ -->
+  <div id="settings-modal">
+    <div class="settings-panel">
+      <div class="settings-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M12 2v2M4.93 4.93l1.41 1.41M2 12h2m18 0h-2M4.93 19.07l1.41-1.41M12 20v2m5.66-2.34l-1.41-1.41"/>
+        </svg>
+        SYSTEM CONFIG
+      </div>
+
+      <!-- Combat -->
+      <div class="settings-section">
+        <div class="section-title">COMBAT</div>
+        <div class="setting-row">
+          <span class="setting-lbl">Mouse Sensitivity</span>
+          <div class="slider-wrap">
+            <input type="range" id="slider-sens" min="5" max="100" value="50">
+            <span class="slider-val" id="val-sens">50</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio -->
+      <div class="settings-section">
+        <div class="section-title">AUDIO</div>
+        <div class="setting-row">
+          <span class="setting-lbl">Master Volume</span>
+          <div class="slider-wrap">
+            <input type="range" id="slider-vol" min="0" max="100" value="70">
+            <span class="slider-val" id="val-vol">70</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphics -->
+      <div class="settings-section">
+        <div class="section-title">GRAPHICS</div>
+        <div class="setting-row">
+          <span class="setting-lbl">Quality Preset</span>
+          <select class="styled-select" id="sel-quality">
+            <option value="low">LOW</option>
+            <option value="medium" selected>MEDIUM</option>
+            <option value="high">HIGH</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span class="setting-lbl">Shadows</span>
+          <label class="toggle">
+            <input type="checkbox" id="tog-shadows" checked>
+            <div class="toggle-track"></div>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-lbl">Fullscreen</span>
+          <label class="toggle">
+            <input type="checkbox" id="tog-fullscreen">
+            <div class="toggle-track"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <button class="btn-secondary" id="btn-settings-cancel">CANCEL</button>
+        <button class="btn-primary"   id="btn-settings-apply">APPLY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       SCRIPTS  (load order matters)
+       ================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
